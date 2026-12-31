@@ -5,6 +5,8 @@ date: "2026-12-31T23:30:00+08:00"
 slug: "2026-ramblings"
 excerpt: "求职、比赛、毕业、入职、转正，还有一路上的朋友和风景——我的 2026 年度记录。"
 tags: ["随笔", "年度总结", "碎碎念"]
+featured: true
+featuredOrder: 1
 image: "/assets/template/cover-cozy.jpeg"
 cardPosition: "50% 40%"
 ---
