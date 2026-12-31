@@ -6,6 +6,7 @@ z3ghxxx 的个人博客。应用安全工程师，关注 Web 渗透、SDL 与 AI
 - 内容使用 Markdown 写作，由 Git 管理，通过 GitHub Actions 自动发布到 GitHub Pages
 
 - 线上地址：<https://z3ghxxx.github.io/blog/>（在仓库 **Settings → Pages** 中启用 GitHub Actions 后生效）
+- 密码保护文章：明文放在 `private/posts/`，用 `pnpm protect:post` 生成密文，详见 [SITE.md](./SITE.md)
 - 站点说明：[SITE.md](./SITE.md)
 
 ## 技术栈

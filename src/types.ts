@@ -126,6 +126,8 @@ export interface Post extends DatedEntry {
   outline: ArticleOutlineItem[];
   image?: string;
   cardPosition?: string;
+  locked?: boolean;
+  passwordHint?: string;
   coverMode?: "wide" | "none";
   musicPlacement?: "inline";
   music?: MusicTrack;

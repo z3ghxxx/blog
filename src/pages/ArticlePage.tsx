@@ -3,12 +3,14 @@ import { ArrowLeft } from "@phosphor-icons/react/ArrowLeft";
 import { ArrowRight } from "@phosphor-icons/react/ArrowRight";
 import { FolderOpen } from "@phosphor-icons/react/FolderOpen";
 import { Hash } from "@phosphor-icons/react/Hash";
-import { Suspense, use, useEffect, useMemo } from "react";
+import { Suspense, use, useEffect, useMemo, useState } from "react";
 import { retryableLazy, RouteErrorBoundary } from "../components/AppErrorBoundary.tsx";
 import { ArticleMusicPlayer } from "../ArticleMusicPlayer.tsx";
 import { CommentsSection } from "../community/CommentsSection.tsx";
 import { PostMeta } from "../components/Cards.tsx";
+import { ProtectedArticleGate } from "../components/ProtectedArticleGate.tsx";
 import { contentRoute, loadCollectionFacets, loadPost, siteConfig } from "../content/index.ts";
+import { countWords, getArticleOutline, getFirstParagraph } from "../content/markdown.ts";
 import { contentDateTimestamp } from "../content/date.ts";
 import { detailImageSizes } from "../responsiveImages.ts";
 import { setDocumentTitle } from "../navigation.ts";
@@ -21,17 +23,30 @@ const RichArticleContent = retryableLazy(async () => (await import("../RichArtic
 
 export function ArticlePage({ slug, stats, onView, onOutline, onStatsTargets, onCommentStats }: { slug: string; stats: ContentStats; onView: (type: ContentType, slug: string) => void; onOutline: (items: ArticleOutlineItem[]) => void; onStatsTargets: OnStatsTargets; onCommentStats: OnStatsChange }) {
   const post = use(loadPost(slug));
-  const detailPost = post;
+  const [unlocked, setUnlocked] = useState<{ slug: string; markdown: string } | null>(null);
+  const decrypted = unlocked?.slug === slug ? unlocked.markdown : null;
+  const displayPost = useMemo(() => {
+    if (!post) return post;
+    if (decrypted === null) return post;
+    return {
+      ...post,
+      content: decrypted,
+      outline: getArticleOutline(decrypted, post.outlineNumbering === true),
+      firstParagraph: getFirstParagraph(decrypted),
+      wordCount: countWords(decrypted),
+    };
+  }, [post, decrypted]);
   const inlineMusicPlayer = useMemo(() => post?.music && post.musicPlacement === "inline" ? <ArticleMusicPlayer track={post.music} autoplay={false} /> : null, [post]);
   const inlineMusicPlayers = useMemo(() => Object.fromEntries((post?.musicBlocks || []).map((track) => [track.id, <ArticleMusicPlayer key={track.id} track={track} autoplay={Boolean(track.autoplay)} />])), [post]);
   useEffect(() => { if (post?.slug) onView("post", post.slug); }, [post?.slug, onView]);
   useEffect(() => { if (post?.slug) onStatsTargets([{ type: "post", slug: post.slug }]); }, [post?.slug, onStatsTargets]);
   useEffect(() => { setDocumentTitle(post?.title || "页面不存在", siteConfig.title); }, [post?.title]);
   useEffect(() => {
-    onOutline(post ? getPostOutline(post) : []);
+    onOutline(displayPost ? getPostOutline(displayPost) : []);
     return () => onOutline([]);
-  }, [post, onOutline]);
+  }, [displayPost, onOutline]);
   if (!post) return <NotFound embedded />;
+  const visiblePost = displayPost ?? post;
   const coverMode = post.image && post.coverMode !== "none" ? "wide" : "none";
   const showDetailCover = coverMode !== "none";
   return (
@@ -60,7 +75,7 @@ export function ArticlePage({ slug, stats, onView, onOutline, onStatsTargets, on
                 ))}
               </div>
             )}
-            <PostMeta post={post} showTags={false} stats={stats?.[post.slug]} />
+            <PostMeta post={visiblePost} showTags={false} stats={stats?.[post.slug]} />
           </div>
           {showDetailCover && (
             <ZoomableImage
@@ -75,9 +90,11 @@ export function ArticlePage({ slug, stats, onView, onOutline, onStatsTargets, on
           )}
         </div>
         {post.music && post.musicPlacement !== "inline" && <ArticleMusicPlayer track={post.music} />}
-        {detailPost && (
+        {post.locked && decrypted === null ? (
+          <ProtectedArticleGate post={post} onUnlock={(markdown) => setUnlocked({ slug, markdown })} />
+        ) : (
           <RichArticleContent
-            post={detailPost}
+            post={visiblePost}
             inlineMusicPlayer={inlineMusicPlayer}
             inlineMusicPlayers={inlineMusicPlayers}
           />

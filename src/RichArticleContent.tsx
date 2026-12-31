@@ -3,7 +3,7 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { Check } from "@phosphor-icons/react/Check";
 import { CopySimple } from "@phosphor-icons/react/CopySimple";
 import { Highlight, themes } from "prism-react-renderer";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import type { Components, ExtraProps } from "react-markdown";
 import type remarkMath from "remark-math";
 import type rehypeKatex from "rehype-katex";
@@ -107,6 +107,11 @@ function markdownHref(href: unknown): string | undefined {
   return resolved.startsWith("/") && !resolved.startsWith("//") ? withBasePath(resolved) : resolved;
 }
 
+/** Protected articles decrypt their inline images to data/blob URLs at runtime. */
+function allowProtectedImageUrl(url: string, key: string): string {
+  return key === "src" && /^(?:data:image\/|blob:)/iu.test(url) ? url : defaultUrlTransform(url);
+}
+
 const components: Components = {
   pre: MarkdownPre,
   code: ({ className, children }) => <code className={className}>{children}</code>,
@@ -203,6 +208,6 @@ export const RichArticleContent = memo(function RichArticleContent({ post, inlin
   const rehypePlugins = useMemo(() => mathInMarkdown && mathPlugins ? [mathPlugins.rehypeKatex] : undefined, [mathInMarkdown, mathPlugins]);
   const renderedMarkdown = mathInMarkdown && mathPlugins ? protectCurrencySyntax(markdown) : markdown;
   return <div className={`article-body rich-article${headings.length > 1 ? " has-outline" : ""}`}>
-    <div className="article-prose">{outline[0]?.prologue && <span id="article-prologue" className="article-prologue-anchor" aria-hidden="true" />}<ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} components={articleComponents}>{renderedMarkdown}</ReactMarkdown></div>
+    <div className="article-prose">{outline[0]?.prologue && <span id="article-prologue" className="article-prologue-anchor" aria-hidden="true" />}<ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} urlTransform={allowProtectedImageUrl} components={articleComponents}>{renderedMarkdown}</ReactMarkdown></div>
   </div>;
 });

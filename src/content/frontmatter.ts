@@ -110,9 +110,15 @@ export function parsePost(path: string, source: string, options: ParserOptions):
 export function parsePost(path: string, source: string, options: ParserOptions = {}): Post | PostMetadata {
   const { data, filename, content } = parseMarkdownSource(path, source);
   const { content: _frontmatterContent, coverPosition: _coverPosition, ...frontmatter } = data;
-  validateOptionalStrings(data, ["slug", "excerpt", "image", "cardPosition"], path);
+  validateOptionalStrings(data, ["slug", "excerpt", "image", "cardPosition", "passwordHint"], path);
   if (hasOwn(data, "featured") && typeof data.featured !== "boolean") {
     throw new Error(`${path} 的 Frontmatter featured 必须是布尔值。`);
+  }
+  if (hasOwn(data, "locked") && typeof data.locked !== "boolean") {
+    throw new Error(`${path} 的 Frontmatter locked 必须是布尔值。`);
+  }
+  if (hasOwn(data, "wordCount") && (!Number.isInteger(data.wordCount) || (data.wordCount as number) < 0)) {
+    throw new Error(`${path} 的 Frontmatter wordCount 必须是非负整数。`);
   }
   if (hasOwn(data, "outlineNumbering") && typeof data.outlineNumbering !== "boolean") {
     throw new Error(`${path} 的 Frontmatter outlineNumbering 必须是布尔值。`);
@@ -150,7 +156,7 @@ export function parsePost(path: string, source: string, options: ParserOptions =
     tags: Array.isArray(data.tags) ? data.tags : [],
     featured: Boolean(data.featured),
     firstParagraph: getFirstParagraph(content),
-    wordCount: countWords(content),
+    wordCount: data.locked === true && typeof data.wordCount === "number" ? data.wordCount : countWords(content),
     outline: getArticleOutline(content, data.outlineNumbering === true),
     ...(options.includeContent === false ? {} : { content }),
   };

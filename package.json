@@ -25,6 +25,7 @@
     }
   },
   "scripts": {
+    "protect:post": "node scripts/protect-post.ts",
     "generate:content-targets": "node scripts/generate-content-targets.ts",
     "generate:font-css": "node scripts/generate-font-css.ts",
     "generate:rss": "node scripts/generate-rss.ts",

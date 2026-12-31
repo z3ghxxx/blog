@@ -77,6 +77,34 @@ Fonscape 官方要求站点部署在域名根路径。为了让 `blog` 这样的
 
 升级 Fonscape 主题时，这些 theme 归属文件可能与上游改动冲突，需要先阅读 Updater 的合并提示，再决定保留本站适配。配置、文章和图片属于 user 归属，升级不会覆盖；新增的未登记文件（`SITE.md`、`tools/`、`public/static-api-shim.js`、`public/favicon.svg`）会被 Updater 跳过。上游自带的 `README.md`、`GUIDE.md`、`AGENTS.md` 已从站点仓库移除，主题说明统一以上游仓库为准；升级时 Updater 可能会恢复这些主题文档，可以直接删除。
 
+## 加密文章（密码保护）
+
+本站支持给文章加密码：带 `locked: true` 的文章只显示标题、封面和密码框，正文用密码在浏览器本地解密后显示。正文以 `PBKDF2-SHA256`（600,000 次迭代）+ `AES-256-GCM` 加密，网站只发布密文，密码不会上传、也不会写进仓库。
+
+1. 把明文放在 `private/posts/<slug>.md`（`private/` 已加入 `.gitignore`，不要提交它）。
+2. 设置密码并生成加密文章：
+
+   ```powershell
+   $env:FONSCAPE_POST_PASSWORD = '你的强密码'
+   pnpm protect:post private/posts/<slug>.md
+   ```
+
+   脚本会生成两个文件：
+
+   - `src/content/posts/<slug>.md`：只包含公开元数据的 stub，带 `locked: true` 和字数统计
+   - `public/fonscape/protected/<slug>.json`：加密后的正文载荷
+
+3. 把 stub 和密文载荷一起提交并推送，GitHub Actions 会自动部署。
+4. 修改文章时编辑 `private/posts/<slug>.md` 后重新运行脚本。只改标题、摘要、封面可以直接改 stub，但下次运行脚本会用明文源的 frontmatter 覆盖 stub。
+
+说明：
+
+- 标题、摘要、封面、标签、日期是公开的；正文在输入密码前只以密文存在。
+- 正文里用相对路径引用的本地图片（例如 `![图](pic.webp)`，图片与明文一起放在 `private/posts/` 下）会被转成 data URL 一并加密；`/assets/...`、外链图片和封面不会加密。
+- 密码只在浏览器里用于派生密钥，刷新页面后需要重新输入。
+- 纯静态站没有服务端鉴权，拿到密文的人可以离线猜密码；请使用足够长的强密码，不要复用重要账号的密码。
+- 浏览器需要 HTTPS 或 localhost 才能使用 WebCrypto 解密。
+
 ## 需要账户与评论时（可选，官方方案）
 
 按 [Fonscape 官方指南](https://github.com/UndefinedFons/Fonscape/blob/main/GUIDE.md) 的「部署」章节，把同一仓库接入 Cloudflare Workers + D1 或 Vercel + Turso，即可启用 Fonscape 的账户、评论、通知、浏览量统计与站点运行时间。步骤概要：
