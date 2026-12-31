@@ -117,6 +117,9 @@ export function parsePost(path: string, source: string, options: ParserOptions =
   if (hasOwn(data, "locked") && typeof data.locked !== "boolean") {
     throw new Error(`${path} 的 Frontmatter locked 必须是布尔值。`);
   }
+  if (hasOwn(data, "math") && typeof data.math !== "boolean") {
+    throw new Error(`${path} 的 Frontmatter math 必须是布尔值。`);
+  }
   if (hasOwn(data, "wordCount") && (!Number.isInteger(data.wordCount) || (data.wordCount as number) < 0)) {
     throw new Error(`${path} 的 Frontmatter wordCount 必须是非负整数。`);
   }

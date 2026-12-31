@@ -171,7 +171,7 @@ export const RichArticleContent = memo(function RichArticleContent({ post, inlin
   }, [post]);
   const outline = useMemo(() => getPostOutline(post), [post]);
   const headings = useMemo(() => outline.filter((item) => !item.prologue), [outline]);
-  const mathInMarkdown = useMemo(() => hasMathSyntax(markdown), [markdown]);
+  const mathInMarkdown = useMemo(() => post.math !== false && hasMathSyntax(markdown), [markdown, post.math]);
   const [mathPlugins, setMathPlugins] = useState<MathPlugins | null>(null);
   useEffect(() => {
     if (!mathInMarkdown) return undefined;

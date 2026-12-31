@@ -128,6 +128,7 @@ export interface Post extends DatedEntry {
   cardPosition?: string;
   locked?: boolean;
   passwordHint?: string;
+  math?: boolean;
   coverMode?: "wide" | "none";
   musicPlacement?: "inline";
   music?: MusicTrack;
