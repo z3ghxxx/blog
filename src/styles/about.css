@@ -1,0 +1,112 @@
+/* About editorial profile */
+.about-page .about-layout {
+  width:min(1360px,calc(100% - clamp(28px,6vw,88px)));
+  grid-template-columns:minmax(240px,.78fr) minmax(0,1.82fr);
+  justify-content:stretch;
+  align-items:start;
+  gap:clamp(36px,5vw,72px);
+  padding:clamp(48px,5vw,70px) clamp(28px,4.6vw,70px) 52px;
+}
+.about-page .about-layout>* { min-width:0; }
+.about-profile { position:static; width:100%; max-width:330px; min-width:0; justify-self:center; }
+.about-profile-scroll { width:100%; }
+.about-profile-content { width:100%; }
+.about-portrait { display:block; }
+.about-portrait>img { width:100%; height:auto; aspect-ratio:1; display:block; object-fit:cover; border-radius:26px; outline:1px solid color-mix(in srgb,var(--line) 52%,transparent); outline-offset:-1px; box-shadow:none; }
+.about-portrait-placeholder { width:100%; height:auto; aspect-ratio:1; border-radius:26px; outline:1px solid color-mix(in srgb,var(--line) 52%,transparent); outline-offset:-1px; box-shadow:none; }
+.about-profile-copy { padding:26px 4px 0; }
+.about-profile-copy h2 { margin:7px 0 4px; font:700 31px "Zen Maru Gothic",sans-serif; }
+.about-profile-copy h2:last-child { margin-bottom:0; }
+.about-profile-copy>p { margin:0; color:var(--muted); font-size:12px; line-height:1.7; }
+.about-interest-list { display:flex; flex-wrap:wrap; gap:5px 0; margin-top:21px; color:var(--muted); font-size:10px; }
+.about-profile-copy h2 + .about-interest-list { margin-top:16px; }
+.about-interest-list span { display:inline-flex; align-items:center; }
+.about-interest-list span+span::before { content:"·"; margin:0 8px; color:var(--accent); }
+.about-channel-list { width:min(100%,320px); display:grid; grid-template-columns:repeat(auto-fit,minmax(42px,42px)); align-items:center; justify-content:center; gap:10px; margin-top:24px; padding:5px 0; }
+.about-profile-copy h2 + .about-channel-list { margin-top:18px; }
+.about-profile-copy > p + .about-channel-list { margin-top:20px; }
+.about-channel { width:42px; min-height:42px; height:42px; display:grid; place-items:center; padding:0; border:1px solid var(--line); border-radius:12px; background:color-mix(in srgb,var(--surface) 62%,transparent); color:var(--text); font:inherit; cursor:pointer; transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease,transform .25s cubic-bezier(.22,1,.36,1); }
+.about-channel:hover,.about-channel:focus-visible { background:color-mix(in srgb,var(--accent) 12%,var(--surface)); border-color:color-mix(in srgb,var(--accent) 62%,var(--line)); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent); outline:none; transform:translateY(-1px); }
+.about-channel:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.about-channel:active { transform:translateY(0) scale(.96); }
+.about-channel-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:11px; background:transparent; color:var(--accent); transition:transform .25s cubic-bezier(.22,1,.36,1); }
+.about-channel-icon>svg { display:block; width:24px; height:24px; }
+.about-channel[data-channel="github"] .about-channel-icon { color:#181717; }
+.about-channel[data-channel="x"] .about-channel-icon { color:#000; }
+.about-channel[data-channel="bilibili"] .about-channel-icon { color:#fb7299; }
+.about-channel[data-channel="email"] .about-channel-icon { color:var(--blue); }
+:root[data-theme="dark"] .about-channel[data-channel="github"] .about-channel-icon { color:#f0f6fc; }
+:root[data-theme="dark"] .about-channel[data-channel="x"] .about-channel-icon { color:#fff; }
+.about-channel:hover .about-channel-icon,.about-channel:focus-visible .about-channel-icon { transform:scale(1.08); }
+.about-story { position:relative; align-self:stretch; min-width:0; padding-left:clamp(28px,3vw,44px); }
+.about-story::before {
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:2px;
+  border-radius:999px;
+  background:linear-gradient(
+    180deg,
+    var(--accent) 0,
+    color-mix(in srgb,var(--accent) 66%,var(--line)) 88px,
+    color-mix(in srgb,var(--accent) 24%,var(--line)) 180px,
+    color-mix(in srgb,var(--line) 58%,transparent) 68%,
+    color-mix(in srgb,var(--line) 22%,transparent) 86%,
+    transparent 100%
+  );
+}
+.about-story--compact::before {
+  background:linear-gradient(
+    180deg,
+    var(--accent) 0,
+    color-mix(in srgb,var(--accent) 66%,var(--line)) 34%,
+    color-mix(in srgb,var(--accent) 24%,var(--line)) 62%,
+    color-mix(in srgb,var(--line) 42%,transparent) 82%,
+    transparent 100%
+  );
+}
+.about-story>header { padding:2px 0 27px; }
+.about-story > header:last-child { padding-bottom:0; }
+.about-story > header.about-story-header--eyebrow-only { padding-bottom:16px; }
+.about-story>header h2 { max-width:720px; margin:9px 0 10px; font:700 clamp(30px,3.2vw,44px)/1.35 "Zen Maru Gothic",sans-serif; letter-spacing:-.02em; }
+.about-story>header p { margin:0; color:var(--muted); font-size:13px; letter-spacing:.03em; }
+.about-story > header > :first-child { margin-top:0; }
+.about-story > header > :last-child { margin-bottom:0; }
+.about-story .prose-block { max-width:720px; }
+.about-story .prose-block p { margin:0; color:var(--muted); font-size:14px; line-height:2.15; text-wrap:pretty; }
+.about-story .prose-block p+p { margin-top:22px; }
+.about-comments { max-width:900px; padding-bottom:78px; }
+.about-comments .comments-section { margin-top:18px; padding-top:0; border-top:0; }
+.about-comments .comment-login-prompt { padding:11px 0 0; border-block:0; }
+@media (min-width:761px) {
+  .about-profile { align-self:center; }
+  .about-page .about-layout.is-profile-sticky .about-profile { position:sticky; top:var(--about-sticky-top,82px); align-self:start; }
+  .about-page .about-layout.is-profile-sticky .about-profile-scroll { max-height:calc(100dvh - 48px); overflow-y:auto; overscroll-behavior-y:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y; overflow-anchor:none; scrollbar-width:none; -ms-overflow-style:none; }
+  .about-profile-scroll::-webkit-scrollbar { width:0; height:0; display:none; }
+}
+@media (max-width:960px) {
+  .about-page .about-layout { grid-template-columns:minmax(210px,.72fr) minmax(0,1.5fr); gap:clamp(28px,4.5vw,42px); padding-inline:clamp(24px,4vw,36px); }
+  .about-story { padding-left:clamp(24px,3.5vw,30px); }
+}
+
+@media (max-width:760px) {
+  .about-page .about-layout { width:calc(100% - 24px); grid-template-columns:1fr; gap:48px; padding-block:42px 36px; }
+  .about-profile { position:static; width:min(100%,320px); justify-self:center; }
+  .about-profile-scroll { max-height:none; overflow:visible; }
+  .about-portrait>img { width:230px; margin:auto; border-radius:24px; }
+  .about-portrait-placeholder { width:230px; margin:auto; border-radius:24px; }
+  .about-profile-copy { padding-top:23px; text-align:center; }
+  .about-interest-list { justify-content:center; }
+  .about-channel-list { gap:10px 12px; margin:24px auto 0; padding:4px 8px; }
+  .about-profile-copy h2 + .about-channel-list { margin-top:18px; }
+  .about-profile-copy > p + .about-channel-list { margin-top:20px; }
+  .about-story { padding:0; border-left:0; }
+  .about-story::before { position:static; display:block; width:44px; height:3px; margin-bottom:24px; background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 12%,transparent)); }
+  .about-story>header { padding-bottom:24px; }
+  .about-story > header.about-story-header--eyebrow-only { padding-bottom:14px; }
+  .about-story>header h2 { font-size:32px; }
+  .about-story .prose-block p { font-size:14px; line-height:2.05; }
+  .about-comments { width:calc(100% - 32px); padding-bottom:66px; }
+  .about-comments .comments-section { margin-top:22px; }
+  .about-comments .comment-login-prompt { padding-top:10px; }
+}

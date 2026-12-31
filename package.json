@@ -1,0 +1,91 @@
+{
+  "name": "fonscape",
+  "version": "2.3.5",
+  "description": "Fonscape（风栖），一款清新、响应式、注重阅读体验的 React 个人博客主题模板。",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/UndefinedFons/Fonscape.git"
+  },
+  "homepage": "https://github.com/UndefinedFons/Fonscape#readme",
+  "packageManager": "pnpm@11.16.0",
+  "type": "module",
+  "bin": {
+    "fonscape": "scripts/fonscape-update.ts"
+  },
+  "cloudflare": {
+    "bindings": {
+      "DB": {
+        "description": "Stores runtime accounts, comments, sessions and rate-limit state; published blog content remains in Git."
+      },
+      "ADMIN_BOOTSTRAP_TOKEN": {
+        "description": "Enter a long random one-time token. Leave no default value; the first administrator enters it on /admin/setup."
+      }
+    }
+  },
+  "scripts": {
+    "generate:content-targets": "node scripts/generate-content-targets.ts",
+    "generate:font-css": "node scripts/generate-font-css.ts",
+    "generate:rss": "node scripts/generate-rss.ts",
+    "generate:sitemap": "node scripts/generate-sitemap.ts",
+    "generate:responsive-images": "node scripts/generate-responsive-images.ts",
+    "generate": "node scripts/generate-responsive-images.ts && node scripts/generate-content-targets.ts && node scripts/generate-font-css.ts && node scripts/generate-rss.ts && node scripts/generate-sitemap.ts",
+    "check:content-targets": "node scripts/generate-content-targets.ts --check",
+    "check:font-css": "node scripts/generate-font-css.ts --check",
+    "check:responsive-images": "node scripts/generate-responsive-images.ts --check",
+    "check:performance-budget": "node scripts/check-performance-budget.ts",
+    "dev": "pnpm generate && vite",
+    "build": "pnpm generate && vite build",
+    "build:vercel": "pnpm build && pnpm migrate:turso --apply",
+    "preview": "vite preview",
+    "test:offline": "node --test",
+    "test": "pnpm generate && pnpm test:offline",
+    "test:e2e": "playwright test",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.backend.json && tsc -p tsconfig.scripts.json",
+    "db:migrate:cloudflare": "wrangler d1 migrations apply DB --remote",
+    "deploy": "pnpm db:migrate:cloudflare && wrangler deploy",
+    "migrate:turso": "node scripts/migrate-turso.ts",
+    "db:reconcile:turso": "node scripts/reconcile-turso-counters.ts",
+    "fonscape": "node scripts/fonscape-update.ts",
+    "check": "pnpm generate && pnpm test:offline && pnpm typecheck && pnpm lint && vite build && pnpm check:performance-budget"
+  },
+  "dependencies": {
+    "@libsql/client": "0.18.0",
+    "@meting/core": "1.6.1",
+    "@phosphor-icons/react": "^2.1.10",
+    "@vercel/functions": "4.0.8",
+    "@vitejs/plugin-react": "5.2.0",
+    "dompurify": "3.5.2",
+    "katex": "^0.19.2",
+    "mermaid": "^11.17.2",
+    "prism-react-renderer": "^2.4.1",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "vite": "7.3.8"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261223.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.1",
+    "jsdom": "29.1.1",
+    "sharp": "0.35.6",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "8.77.0",
+    "wrangler": "4.177.0"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}
