@@ -1,0 +1,79 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 11.16.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Compute base path and site URL
+        run: |
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          if [[ "${REPO_NAME,,}" == "${OWNER}.github.io" ]]; then
+            BASE_PATH="/"
+            SITE_URL="https://${OWNER}.github.io"
+          else
+            BASE_PATH="/${REPO_NAME}/"
+            SITE_URL="https://${OWNER}.github.io/${REPO_NAME}"
+          fi
+          echo "BASE_PATH=${BASE_PATH}" >> "$GITHUB_ENV"
+          echo "SITE_URL=${SITE_URL}" >> "$GITHUB_ENV"
+          echo "Deploying ${SITE_URL} with base ${BASE_PATH}"
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6.0.0
+        with:
+          enablement: true
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build site
+        run: pnpm build
+
+      - name: Prepare static mode fallback
+        run: node tools/inject-pages-shim.mjs
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
