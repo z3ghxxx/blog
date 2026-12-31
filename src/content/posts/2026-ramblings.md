@@ -7,8 +7,8 @@ excerpt: "求职、比赛、毕业、入职、转正，还有一路上的朋友�
 tags: ["随笔", "年度总结", "碎碎念"]
 featured: true
 featuredOrder: 1
-image: "/assets/template/cover-cozy.jpeg"
-cardPosition: "50% 40%"
+image: "/assets/template/cover-dream.jpeg"
+cardPosition: "55% 45%"
 ---
 
 这一年过得真快。回头翻朋友圈才发现，2026 几乎可以用两个词概括：求职，和在路上。碰过壁，也吃过苦，一个人也硬着头皮闯了不少地方。
